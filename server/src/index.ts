@@ -29,12 +29,13 @@ app.use((_req, res, next) => {
 });
 
 app.use(express.json({ limit: '2mb' }));
+// Unauthenticated liveness probe (used by setup.sh). Must be registered before the authenticated routers.
+app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.use('/api', loadUser, originCheck);
 app.use('/api/auth', authRouter);
 app.use('/api/files', filesRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api', chatsRouter);
-app.get('/api/health', (_req, res) => res.json({ ok: true }));
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
 
 // Built React app (SPA fallback)
